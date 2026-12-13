@@ -1,0 +1,17 @@
+# Personal exports stay outside the published project.
+private/
+devops30_*.json
+DevOps30_*.md
+/INC-[0-9][0-9].md
+/CAP-[0-9][0-9].md
+
+__pycache__/
+*.pyc
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.venv/
+.env
+
+.ops30/

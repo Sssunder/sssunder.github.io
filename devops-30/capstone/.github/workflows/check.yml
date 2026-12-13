@@ -1,0 +1,36 @@
+name: Local candidate rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Locate the standalone demo
+        shell: bash
+        run: |
+          demo=.
+          if [ -f capstone/test_app.py ]; then demo=capstone; fi
+          echo "DEMO=$demo" >> "$GITHUB_ENV"
+      - name: Unit tests and container rehearsal
+        run: |
+          cd "$DEMO"
+          python3 -B test_app.py
+          bash smoke.sh
+      - name: Inventory the demo image using Trivy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$DEMO"
+          docker build --tag ops30:local .
+          f="$RUNNER_TEMP/trivy.tar.gz"
+          curl -fsSL --retry 2 -o "$f" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $f" | sha256sum -c -
+          tar xzf "$f" -C "$RUNNER_TEMP" trivy
+          "$RUNNER_TEMP/trivy" image --image-src docker --format cyclonedx -o sbom.json ops30:local
+          python3 -c 'import json; d=json.load(open("sbom.json")); assert d["bomFormat"]=="CycloneDX" and d.get("components"); print("SBOM components:",len(d["components"]))'

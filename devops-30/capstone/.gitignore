@@ -1,0 +1,9 @@
+.env*
+ready.flag
+*.log
+*.tfstate*
+.terraform/
+*.tfplan
+sbom.json
+__pycache__/
+proof/
