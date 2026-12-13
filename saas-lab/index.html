@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101011">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Сравни десять идей для Авито и Telegram. За три минуты выбери проект, рассчитай подписку и собери первое превью.">
+  <title>SaaS Picker · sssunder dev</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data/blueprints.js"></script>
+  <script defer src="data/quiz.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M3 9h15v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM18 10h1a3 3 0 0 1 0 6h-1M7 6c2-2-2-2 0-4m4 4c2-2-2-2 0-4m4 4c2-2-2-2 0-4M2 22h19"/></symbol>
+    <symbol id="i-dial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7m0 0V2m0 3h3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><path d="M12 2v20M8 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M16 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3M5 8h3m8 0h3"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M4 16H3a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.53-.85l13 8a1 1 0 0 1 0 1.7l-13 8A1 1 0 0 1 6 20z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7 3v6h8V3m-8 18v-8h10v8"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 0 1 0 6H8m0 2h6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3h-6l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM6 8h10M6 12h6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8m-8 5h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap head">
+      <a href="#home" class="brand">
+        <svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>
+        <span>SaaS <b>Picker</b><small>sssunder dev</small></span>
+      </a>
+      <nav aria-label="Основные разделы">
+        <a href="#quiz"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg><span>Тест</span></a>
+        <a href="#results" aria-label="Результаты, топ 3"><svg class="icon" aria-hidden="true"><use href="#i-dial"/></svg><span>Результаты<span class="wide"> · Топ-3</span></span></a>
+        <a href="#ideas"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Все 10 идей</span></a>
+        <a href="#compare"><svg class="icon" aria-hidden="true"><use href="#i-pair"/></svg><span>Сравнение</span><small id="pair-count" hidden></small></a>
+      </nav>
+      <span class="save" id="save"><svg class="icon" aria-hidden="true"><use href="#i-disc"/></svg><span id="save-text">На устройстве</span></span>
+    </div>
+  </header>
+  <div id="warning" class="wrap warning" role="alert" hidden></div>
+  <main class="wrap" id="main" tabindex="-1">
+    <h1>SaaS Picker</h1>
+    <p>Открой index.html из полной распакованной папки. Нужен браузер с JavaScript.</p>
+    <noscript>Без JavaScript можно прочитать все идеи в папке obsidian_vault.</noscript>
+  </main>
+  <footer class="wrap">
+    <div>sssunder dev · SaaS Picker</div>
+    <p>Ответы остаются в этом браузере. Ни объявление, ни сообщение боту сами не уйдут.</p>
+    <button id="reset" class="text-btn" type="button" hidden>Сбросить тест</button>
+  </footer>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="reset-dialog" aria-labelledby="reset-heading">
+    <form method="dialog">
+      <h2 id="reset-heading">Начать с чистого листа?</h2>
+      <p>Все ответы и выбранный проект сотрутся. Пара для сравнения останется.</p>
+      <div class="actions"><button autofocus>Отмена</button><button type="button" id="reset-confirm" class="primary">Сбросить тест</button></div>
+    </form>
+  </dialog>
+  <dialog id="manual-dialog" aria-labelledby="manual-title">
+    <form method="dialog">
+      <h2 id="manual-title">Скопируй текст</h2>
+      <p>Браузер закрыл доступ к буферу. Выдели текст и нажми Ctrl+C или «Скопировать» на телефоне.</p>
+      <textarea id="manual-text" aria-label="Текст для копирования" readonly></textarea>
+      <div class="actions"><button id="manual-select" type="button">Выделить всё</button><button class="primary">Готово</button></div>
+    </form>
+  </dialog>
+  <dialog id="pair-dialog" aria-labelledby="pair-title">
+    <form method="dialog">
+      <h2 id="pair-title">Какую идею заменить?</h2>
+      <div id="pair-options"></div>
+      <button autofocus>Отмена</button>
+    </form>
+  </dialog>
+</body>
+</html>
