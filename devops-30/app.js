@@ -209,6 +209,155 @@
     const st=streak();
     $('#streak').textContent=st+' '+plural(st,'день','дня','дней');
   }
+  // Cloud sync (Cloudflare Worker + KV) with server-side password gate
+  const CLOUD_URL='https://devops-30-sync.kotenevp03.workers.dev';
+  const PASS_KEY='prodops30.pass';
+  let cloudPass='', syncTimer=0, cloudBusy=false, isUnlocked=false;
+  const isHttp=location.protocol==='http:' || location.protocol==='https:';
+  function setCloudUi(mode,txt) {
+    const b=$('#cloud-btn'), l=$('#cloud-label');
+    if(!b || !l) return;
+    b.className=mode||'';
+    l.textContent=txt;
+  }
+  async function cloudReq(path,method='GET',pass=cloudPass,body=null) {
+    const hdrs={'X-Sync-Pass':pass};
+    if(body!==null) hdrs['Content-Type']='application/json';
+    const res=await fetch(CLOUD_URL+path,{method,headers:hdrs,body,cache:'no-store'});
+    return res;
+  }
+  async function pushCloud() {
+    if(!isHttp || !cloudPass || cloudBusy) return;
+    cloudBusy=true;
+    setCloudUi('syncing','Синхр...');
+    try {
+      const payload=snapshot();
+      const res=await cloudReq('/state','PUT',cloudPass,payload);
+      if(res.status===401) {
+        lockGate('Сессия сброшена. Введи пароль заново.');
+        return;
+      }
+      if(!res.ok) throw Error('HTTP '+res.status);
+      setCloudUi('ok','Облако OK');
+      if($('#note-status')) $('#note-status').textContent='Сохранено в облаке';
+    } catch {
+      setCloudUi('err','Офлайн');
+      if($('#note-status')) $('#note-status').textContent='Сохранено локально (нет сети)';
+    } finally {
+      cloudBusy=false;
+    }
+  }
+  function scheduleCloudSync() {
+    if(!isHttp || !cloudPass) return;
+    clearTimeout(syncTimer);
+    setCloudUi('syncing','Сохраняю...');
+    syncTimer=window.setTimeout(()=>pushCloud(),1000);
+  }
+  async function pullCloud() {
+    if(!isHttp || !cloudPass) return true;
+    setCloudUi('syncing','Загрузка...');
+    try {
+      const res=await cloudReq('/state','GET',cloudPass);
+      if(res.status===401) return false;
+      if(!res.ok) throw Error('HTTP '+res.status);
+      const raw=await res.text();
+      const parsed=JSON.parse(raw);
+      if(parsed && parsed.empty) {
+        setCloudUi('ok','Облако OK');
+        // Push local state if user already has progress
+        if(known) scheduleCloudSync();
+        return true;
+      }
+      const remote=parseBackup(raw);
+      let localTime=0;
+      try { if(known) localTime=Date.parse(JSON.parse(known).savedAt)||0; } catch {}
+      const remoteTime=Date.parse(remote.savedAt)||0;
+      if(remoteTime>=localTime || !known) {
+        state=remote.state;
+        try { localStorage.setItem(KEY,raw); known=raw; changed=false; } catch {}
+        updateHeader(); render();
+      } else {
+        scheduleCloudSync();
+      }
+      setCloudUi('ok','Облако OK');
+      return true;
+    } catch {
+      setCloudUi('err','Офлайн');
+      return true;
+    }
+  }
+  function lockGate(errMsg='') {
+    isUnlocked=false; cloudPass='';
+    try { localStorage.removeItem(PASS_KEY); } catch {}
+    document.body.classList.add('locked');
+    const g=$('#auth-gate'), e=$('#auth-error'), inp=$('#auth-input');
+    if(g) g.hidden=false;
+    if(e) { e.textContent=errMsg; e.hidden=!errMsg; }
+    if(inp) { inp.value=''; inp.focus(); }
+  }
+  function unlockGate() {
+    isUnlocked=true;
+    document.body.classList.remove('locked');
+    const g=$('#auth-gate');
+    if(g) g.hidden=true;
+  }
+  function initAuth() {
+    const form=$('#auth-form'), inp=$('#auth-input'), err=$('#auth-error'), sub=$('#auth-submit'), cbtn=$('#cloud-btn');
+    if(cbtn) {
+      cbtn.onclick=()=>{
+        if(!isHttp) { toast('Локальный файл: облако работает на сайте'); return; }
+        if(confirm('Выйти и заблокировать доступ паролем на этом устройстве? (Нажми Отмена, чтобы просто синхронизировать сейчас)')) {
+          lockGate();
+        } else {
+          pushCloud().then(()=>toast('Синхронизировано с облаком'));
+        }
+      };
+    }
+    if(!isHttp) {
+      unlockGate();
+      setCloudUi('','Локально');
+      return;
+    }
+    if(form) {
+      form.onsubmit=async ev=>{
+        ev.preventDefault();
+        const val=(inp?.value||'').trim();
+        if(!val) return;
+        if(sub) { sub.disabled=true; sub.textContent='Проверяю...'; }
+        if(err) err.hidden=true;
+        try {
+          const res=await cloudReq('/auth','POST',val);
+          if(res.status===401) {
+            if(err) { err.textContent='Неверный пароль'; err.hidden=false; }
+            if(inp) { inp.select(); inp.focus(); }
+            return;
+          }
+          if(!res.ok) throw Error('HTTP '+res.status);
+          cloudPass=val;
+          try { localStorage.setItem(PASS_KEY,val); } catch {}
+          unlockGate();
+          await pullCloud();
+          toast('Вход выполнен, облако подключено');
+        } catch {
+          if(err) { err.textContent='Нет связи с сервером синхронизации. Проверь сеть.'; err.hidden=false; }
+        } finally {
+          if(sub) { sub.disabled=false; sub.textContent='Войти'; }
+        }
+      };
+    }
+    let saved='';
+    try { saved=localStorage.getItem(PASS_KEY)||''; } catch {}
+    if(saved) {
+      cloudPass=saved;
+      unlockGate();
+      pullCloud().then(ok=>{
+        if(!ok) lockGate('Пароль изменился. Войди снова.');
+      });
+    } else {
+      lockGate();
+    }
+  }
+
   function persist(practice=true) {
     if(practice) activeDay();
     updateHeader(); changed=true;
@@ -222,6 +371,7 @@
       }
     }
     if($('#note-status')) $('#note-status').textContent=changed?'Только в памяти. Скачай заметку.':'Сохранено в браузере';
+    if(!changed && isUnlocked) scheduleCloudSync();
   }
   window.addEventListener('storage',e=>{
     if((e.key===KEY || e.key===null) && e.newValue!==known) {
@@ -791,6 +941,6 @@
     if(a && a.hash && a.hash===location.hash && a.getAttribute('href')===a.hash && !e.defaultPrevented &&
         !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {e.preventDefault();render(true);}
   });
-  updateHeader();tick();window.setInterval(tick,500);render();
+  updateHeader();tick();window.setInterval(tick,500);render();initAuth();
 })();
 

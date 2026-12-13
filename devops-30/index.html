@@ -58,6 +58,7 @@
         <button id="import-button" title="Импорт JSON с другого устройства"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Импорт JSON</button>
         <input id="import-json" type="file" accept=".json,application/json" hidden aria-label="Выбери файл JSON">
         <button id="all-md" aria-label="Скачать все 30 заметок .md" title="Скачать все 30 заметок .md одним файлом"><svg class="icon" aria-hidden="true"><use href="#i-post"/></svg>Все .md</button>
+        <button id="cloud-btn" title="Облачная синхронизация и выход"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="cloud-label">Облако</span></button>
       </div>
     </div>
     <nav class="wrap" aria-label="Разделы">
@@ -81,6 +82,16 @@
     <button id="recover-raw" class="plain" hidden>Скачать повреждённую копию</button>
     <button id="manual-backup" class="plain">Копировать JSON вручную</button>
   </footer>
+  <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card">
+      <div class="auth-brand"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><span>DevOps <b>30</b> · sssunder dev</span></div>
+      <h2 id="auth-title">Личный кабинет</h2>
+      <p class="auth-desc">Введи пароль один раз на этом устройстве. Заметки и прогресс будут автоматически сохраняться в облаке и синхронизироваться между работой, домом и телефоном.</p>
+      <input id="auth-input" type="password" autocomplete="current-password" placeholder="Пароль доступа" required>
+      <p id="auth-error" class="auth-error" hidden></p>
+      <button id="auth-submit" type="submit" class="primary">Войти</button>
+    </form>
+  </div>
   <div role="status" id="toast" aria-live="polite" hidden></div>
   <dialog id="import-dialog" aria-labelledby="import-title">
     <form method="dialog">
