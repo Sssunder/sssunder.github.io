@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="description" content="Сравните цены и остатки в двух разрешённых CSV прямо в браузере. История цен, проверка фасовки и скидок по карте без доступа к кабинету.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>PriceRadar · Архив цен и радар конкурентов · sssunder dev</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data/demo_snapshots.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">Перейти к товарам</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="signature"><img src="favicon.svg" width="40" height="40" alt=""><b>PriceRadar</b><span>sssunder dev</span></div>
+      <nav aria-label="Инструменты">
+        <a class="pilot-link" href="#pilot">Пилот <span>за 15 000 ₽</span></a>
+        <button class="primary" id="csvSwitch" aria-controls="import" aria-expanded="false"><i data-icon="upload"></i>Сравнить CSV</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Включите JavaScript в браузере для работы с таблицей и CSV. Страница ничего не загружает на сервер.</noscript>
+    <div class="intro">
+      <div>
+        <h1>Архив цен и радар конкурентов</h1>
+        <p>Только ваши или разрешённые выгрузки. Без доступа к кабинету.</p>
+      </div>
+      <div class="date-area">
+        <span class="mode" id="mode">Демо</span>
+        <span id="dates"></span>
+      </div>
+    </div>
+    <section id="import" class="import-panel" hidden aria-labelledby="importHeading">
+      <div class="between">
+        <h2 tabindex="-1" id="importHeading">Проверьте два CSV в браузере</h2>
+        <button class="square" id="hideCSV" aria-label="Свернуть загрузку CSV"><i data-icon="close"></i></button>
+      </div>
+      <p class="muted"><i data-icon="lock"></i> Файлы остаются в этой вкладке. Загружайте только разрешённые данные без контактов, ключей и паролей.</p>
+      <div class="filegrid">
+        <div class="fileblock">
+          <label class="drop" for="before">
+            <input id="before" type="file" accept=".csv,text/csv" class="sr">
+            <i data-icon="file"></i><span><b>1. Было</b><span id="beforeState">Выберите CSV или перетащите файл</span></span>
+          </label>
+          <button class="link" id="dlBefore"><i data-icon="download"></i>Скачать snapshot_before.csv</button>
+        </div>
+        <div class="fileblock">
+          <label class="drop" for="after">
+            <input id="after" type="file" accept=".csv,text/csv" class="sr">
+            <i data-icon="file"></i><span><b>2. Стало</b><span id="afterState">Выберите CSV или перетащите файл</span></span>
+          </label>
+          <button class="link" id="dlAfter"><i data-icon="download"></i>Скачать snapshot_after.csv</button>
+        </div>
+      </div>
+      <details>
+        <summary>Формат CSV и правила сверки</summary>
+        <p>Сохраните таблицу Excel или снимок разрешённого API в CSV с кодировкой UTF-8. Разделитель: запятая или точка с запятой. До 5 МБ и 5 000 строк в файле. Дробные цены допускают точку или запятую в кавычках. Файлы XLSX здесь не открываются.</p>
+        <code>sku;name;category;store;region;date;packQty;packUnit;priceType;price;stock;updatedHoursAgo</code>
+        <p>Одна дата в каждом файле, например 2026-12-11 и 2026-12-14. Вторая дата позже первой. Строки сопоставляются по артикулу, магазину и региону с учётом регистра. Внутри одного файла повторять эту тройку нельзя.</p>
+        <p>Все поля обязательны. Фасовка: положительное целое, единица: г, мл или шт. Тип цены: базовая или карта. Цена в рублях больше нуля с точностью до копейки. Остаток и возраст данных в часах: целые числа от нуля. Возраст берётся из файла, по дате не вычисляется.</p>
+      </details>
+      <div class="import-controls">
+        <button id="examples" class="ghost">Подставить примеры</button>
+        <button id="resetDemo" class="link">Очистить файлы и вернуть демо</button>
+      </div>
+      <p class="statusline" id="csvResult" role="status">После выбора двух файлов сравнение начнётся автоматически. Ниже пока показано демо.</p>
+    </section>
+    <div id="source" class="source" hidden>
+      <span><i data-icon="lock"></i> <strong>Локальные CSV</strong>. Файлы не покидают вкладку.</span>
+      <button class="link" id="returnDemo">Очистить и вернуть демо</button>
+    </div>
+    <section class="summary" aria-label="Сводка с учётом поиска, региона и порога">
+      <div class="kpi"><div><span>Всего SKU</span><strong id="total">0</strong></div><i data-icon="layers"></i></div>
+      <div class="kpi mint"><div><span>Реальные снижения</span><strong id="drops">0</strong></div><i data-icon="decline"></i></div>
+      <div class="kpi gold"><div><span>Ложные сигналы</span><strong id="false">0</strong></div><i data-icon="shield"></i></div>
+      <div class="kpi"><div><span>Нет в наличии</span><strong id="oos">0</strong></div><i data-icon="box"></i></div>
+      <div class="kpi"><div><span>Устаревшие снимки</span><strong id="stale">0</strong></div><i data-icon="clock"></i></div>
+    </section>
+    <section id="catalog" aria-label="Товары и сигналы" tabindex="-1">
+      <div class="tools">
+        <label class="input search"><i data-icon="search"></i><input id="q" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Поиск по SKU или названию" aria-label="Поиск по SKU или названию"></label>
+        <label class="input select"><i data-icon="pin"></i><select id="region" aria-label="Регион"><option value="">Все регионы</option></select><i data-icon="chevron"></i></label>
+        <label class="threshold" for="threshold"><span>Порог сигнала <output id="tValue" for="threshold">10%</output></span><input type="range" min="5" max="30" step="1" value="10" id="threshold" aria-label="Порог снижения в процентах"></label>
+      </div>
+      <div class="filterrow">
+        <div id="filters" role="group" aria-label="Фильтр событий">
+          <button data-filter="all" aria-pressed="true">Все</button>
+          <button data-filter="drop" aria-pressed="false">Снижение цены</button>
+          <button data-filter="false" aria-pressed="false">Ложный сигнал</button>
+          <button data-filter="out_of_stock" aria-pressed="false">Нет в наличии</button>
+          <button data-filter="stale" aria-pressed="false">Устарел</button>
+        </div>
+        <div class="export">
+          <span id="count" aria-live="polite"></span>
+          <button id="export" class="link"><i data-icon="download"></i>Скачать отчёт CSV</button>
+        </div>
+      </div>
+      <p class="sr" id="instructions">Откройте товар, чтобы увидеть расчёт, график и пример сообщения для Telegram.</p>
+      <div class="table" aria-describedby="instructions">
+        <div class="head grid" aria-hidden="true">
+          <span>Товар и фасовка</span><span>Магазин</span><span>Было</span><span>Стало</span><span>Динамика</span><span>Остаток</span><span>Событие</span><span></span>
+        </div>
+        <div id="rows"></div>
+        <div id="empty" hidden><b>Совпадений нет</b><p>Проверьте название, регион и порог снижения.</p><button class="ghost" id="resetFilter">Сбросить фильтры</button></div>
+      </div>
+      <button id="more" class="ghost" hidden>Показать ещё</button>
+      <div class="footnote">
+        <span id="dataNote">Вымышленные товары и магазины. Возраст данных зафиксирован в снимках.</span>
+        <details><summary>Когда срабатывает сигнал?</summary><p>Сравниваем две последние даты по одному SKU, магазину и региону. Товар должен быть в наличии в обоих снимках. Сигнал срабатывает, если цена снизилась не меньше чем на выбранный порог, тип цены и упаковка не менялись, а новый снимок не старше 48 часов.</p><p>Для смены упаковки или типа цены показываем отдельное предупреждение. Изменение цены на полке само по себе не доказывает демпинг или потерю маржи. Сводка учитывает поиск и регион. Фильтр событий меняет таблицу и содержание отчёта.</p></details>
+      </div>
+    </section>
+    <section id="pilot" class="pilot" tabindex="-1">
+      <div>
+        <p class="eyebrow"><i data-icon="layers"></i> Пилот на 200 артикулов</p>
+        <h2>15 000 ₽ за 24 часа</h2>
+        <p>Две согласованные выгрузки CSV или Excel, до 200 SKU. Верну отчёт, графики и текст сигнала для Telegram. Срок начинается после проверки файлов и согласования в чате.</p>
+        <p>Подписка: <strong>3 900 ₽/мес</strong> за четыре обновления тех же позиций по одному шаблону и региону.</p>
+      </div>
+      <div class="cta">
+        <button class="primary" id="brief"><i data-icon="copy"></i>Скопировать бриф для запуска</button>
+        <span>Без доступа к кабинету и без созвонов. Вставьте бриф в чат, где нашли демо.</span>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <b>PriceRadar · sssunder dev</b>
+    <span>Только разрешённые выгрузки. Ничего не отправляем в Telegram автоматически.</span>
+  </footer>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <div class="dialogbar"><span id="dialogId"></span><button class="square" id="close" aria-label="Закрыть" autofocus><i data-icon="close"></i></button></div>
+    <div id="detailBody"></div>
+  </dialog>
+  <dialog id="manual" aria-labelledby="manualTitle">
+    <div class="dialogbar"><strong id="manualTitle">Скопируйте текст вручную</strong><button class="square" id="closeManual" aria-label="Закрыть ручное копирование"><i data-icon="close"></i></button></div>
+    <p>Браузер не разрешил автоматическое копирование. Выделите текст и нажмите «Копировать».</p>
+    <textarea readonly id="manualText" rows="11" aria-label="Текст для копирования"></textarea>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
