@@ -7,7 +7,11 @@
   --muted: #A9B7C7;
   --mono: "JetBrains Mono", monospace;
   --edge: clamp(24px, 5vw, 112px);
-  --bar: 80px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --bar: calc(80px + var(--safe-top));
+  --studio: cubic-bezier(.37, .32, .23, 1.02);
   --focus-x: 73%;
   --focus-y: 49%;
   --progress: 0;
@@ -19,6 +23,9 @@
 *, *::before, *::after { box-sizing: border-box }
 body, h1, h2, p { margin: 0 }
 body { overflow-x: clip }
+[hidden] { display: none !important }
+a, button { min-width: 44px; min-height: 44px; touch-action: manipulation }
+h2, p, a, .kicker { overflow-wrap: anywhere }
 a, button { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent }
 button { cursor: pointer; font: inherit; border: 0; padding: 0; background: transparent }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-offset: 6px }
@@ -56,7 +63,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-o
   transform: translate(-50%, -50%) rotate(9deg);
   clip-path: polygon(41% 0, 85% 22%, 100% 53%, 63% 100%, 12% 73%, 0 32%);
   background: conic-gradient(from 23deg at 54% 44%, #7E9AB6 0 11%, #C9DEED 11% 20%, #577C9A 20% 39%, #162D48 39% 57%, #8CADCF 57% 72%, #395574 72% 88%, #E0EDF5 88%);
-  transition: opacity .4s, left .7s;
+  transition: opacity .4s var(--studio);
 }
 .fallback::after {
   content: "";
@@ -68,7 +75,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-o
 }
 #bg3d { opacity: 0; transition: opacity .35s }
 .webgl #bg3d { opacity: 1 }
-.webgl .fallback { opacity: 0 }
+.silhouette {
+  position: absolute;
+  width: min(36vw, 58vh);
+  top: var(--focus-y);
+  left: var(--focus-x);
+  transform: translate(-50%, -50%);
+  transition: opacity .4s var(--studio);
+}
+.silhouette > g { display: none }
+[data-chapter="1"] .static-shield,
+[data-chapter="2"] .static-grid,
+:is([data-chapter="3"], [data-chapter="4"]) .static-audio { display: inline }
+:root:not([data-chapter="0"]) .fallback, .webgl .fallback, .webgl .silhouette { opacity: 0 }
 
 .mast, .kicker, .stack, .next { font: 500 .75rem/1.55 var(--mono) }
 .mast {
@@ -79,7 +98,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-o
   align-items: center;
   gap: clamp(20px, 3.2vw, 64px);
   height: var(--bar);
-  padding: 0 var(--edge);
+  padding: var(--safe-top) max(var(--edge), var(--safe-x)) 0;
   background: rgba(9,11,14,.77);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
@@ -93,11 +112,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-o
   background: linear-gradient(120deg, transparent 25%, var(--ice) 26% 41%, transparent 42% 54%, var(--rim) 55% 70%, transparent 71%);
 }
 .brand span + span, #counter { color: var(--muted) }
+.brand .handle { text-transform: none; letter-spacing: 0 }
+.brand::before, .kicker::before { flex-shrink: 0 }
 #counter, #language { white-space: nowrap }
 #language {
   color: var(--ice);
   background: linear-gradient(var(--rim),var(--rim)) 0 34px / 2ch 1px no-repeat;
-  transition: background-position .25s;
+  transition: background-position .32s var(--studio);
 }
 :lang(ru) #language { background-position: 100% 34px }
 .contact::after, .external::after { content: "↗"; color: var(--rim); font-family: var(--mono); margin-left: .4em }
@@ -110,10 +131,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--rim); outline-o
   transform: scaleX(var(--progress));
   transform-origin: left;
 }
-.rail { position: fixed; right: 1.7vw; top: 50%; transform: translateY(-50%); z-index: 5 }
-.rail a { display: flex; width: 44px; height: 40px; align-items: center; justify-content: flex-end }
-.rail a::after { content: ""; height: 1px; width: 10px; background: #8190A1; transition: width .3s }
-.rail a:hover::after, .rail a[aria-current]::after { width: 30px; background: var(--ice) }
+.rail { position: fixed; right: max(1.7vw, var(--safe-x)); top: 50%; transform: translateY(-50%); z-index: 5 }
+.rail a { display: flex; width: 44px; height: 44px; align-items: center; justify-content: flex-end }
+.rail a::after {
+  content: "";
+  height: 1px;
+  width: 30px;
+  transform-origin: right;
+  transform: scaleX(.3333);
+  background: #8190A1;
+  transition: transform .42s var(--studio), background-color .32s var(--studio);
+}
+.rail a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); background: var(--ice) }
 
 main { position: relative; z-index: 1 }
 section {
@@ -121,7 +150,7 @@ section {
   min-height: 100svh;
   display: flex;
   align-items: center;
-  padding: calc(var(--bar) + 32px) max(7vw, var(--edge)) 56px;
+  padding: calc(var(--bar) + 32px) max(7vw, var(--edge), var(--safe-x)) calc(56px + var(--safe-bottom));
 }
 .right { justify-content: flex-end }
 .intro { width: min(46vw, 760px); text-shadow: 0 2px 32px #090B0E66 }
@@ -133,11 +162,27 @@ h2 { font-size: clamp(2.4rem, 4.2vw, 5rem); letter-spacing: -.055em; line-height
 p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; max-width: 46ch }
 .role { color: var(--ice); font-size: clamp(1.25rem, 2vw, 2.2rem); letter-spacing: -.036em; line-height: 1.17; max-width: 32ch; margin-bottom: .65em; text-wrap: balance }
 .actions, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: clamp(22px, 4vh, 42px) }
-.primary, .external, .next { display: inline-flex; align-items: center; min-height: 46px; font-size: .94rem; font-weight: 500; transition: color .22s, background-color .22s }
-.primary { padding: 0 22px; background: var(--ice); color: var(--bg); border-radius: 2px; text-shadow: none }
+.primary, .external, .next { display: inline-flex; align-items: center; min-height: 46px; font-size: .94rem; font-weight: 500; transition: color .22s var(--studio), background-color .22s var(--studio), transform .32s var(--studio) }
+.primary { font-family: "Space Grotesk", Arial, "JetBrains Mono", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", monospace; padding: 0 22px; background: var(--ice); color: var(--bg); border-radius: 2px; text-shadow: none }
 .primary:hover { background: var(--rim) }
 .external:hover, .next:hover, .contact:hover { color: var(--rim) }
-.card, .pair { width: min(42vw, 680px) }
+.contact, .brand { transition: color .22s var(--studio), transform .32s var(--studio) }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.primary, .next, .external, .contact, .brand):hover { transform: translateY(-2px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.primary, .next, .external, .contact, .brand):active { transform: translateY(1px) }
+  .card.in-frame { animation: chapter-in .57s var(--studio) }
+  .card:focus-within { animation: none }
+}
+@keyframes chapter-in {
+  from { opacity: .48; transform: translate3d(0, 24px, 0) }
+  to { opacity: 1; transform: translate3d(0, 0, 0) }
+}
+.card, .pair { width: min(42vw, 680px); min-width: 0 }
+.card p + p:not(.stack) { margin-top: .68em }
+.card .actions { margin-top: 0 }
+.card .actions .next { line-height: 1.35 }
 .card {
   padding: clamp(26px, 3vw, 58px);
   border: 1px solid var(--line);
@@ -148,13 +193,14 @@ p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; 
 }
 .stack { color: var(--muted); max-width: none; margin: 24px 0; padding-top: 16px; border-top: 1px solid var(--line) }
 .next { font-size: .82rem; color: var(--rim) }
-.pair { display: grid; gap: 14px }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
 .pair .card { width: 100%; padding: clamp(20px, 2vw, 34px); scroll-margin-top: calc(var(--bar) + 20px) }
 .pair h2 { font-size: clamp(1.9rem, 2.45vw, 3.1rem); margin: .36em 0 }
 .pair p:not(.stack) { font-size: clamp(.98rem, 1.12vw, 1.12rem); max-width: 54ch; line-height: 1.45 }
 .pair .stack { margin: 14px 0 0; padding-top: 12px }
-.links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 22px; margin-bottom: 18px }
+.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-bottom: 18px }
 .links a { justify-content: space-between; border-top: 1px solid var(--line); padding-block: 10px }
+.links a:last-child { grid-column: 1 / -1 }
 @media (min-width: 769px) and (max-width: 1024px) {
   .card, .pair { width: 46vw }
   .pair .card { width: 100% }
@@ -164,15 +210,23 @@ p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; 
 @media (max-width: 768px) {
   :root, :root:is([data-chapter="1"],[data-chapter="3"]) {
     --edge: clamp(16px, 5vw, 34px);
-    --bar: 60px;
+    --bar: calc(60px + var(--safe-top));
     --focus-x: 50%;
     --focus-y: 24%;
   }
   .mast { gap: clamp(12px, 3vw, 24px); font-size: .68rem }
-  .brand { gap: 6px; letter-spacing: 0 }
-  .brand span + span, .rail, .contact::after { display: none }
-  .brand::before { width: 15px; height: 17px }
-  section, section.right { padding: max(40svh, 230px) var(--edge) 44px; align-items: flex-start; justify-content: center }
+  .brand {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 0 8px;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  .brand .discipline, .rail, .contact::after { display: none }
+  .brand::before { grid-row: span 2; width: 15px; height: 17px }
+  section, section.right { padding: max(40svh, 230px) max(var(--edge), var(--safe-x)) calc(44px + var(--safe-bottom)); align-items: flex-start; justify-content: center }
   .intro, .card, .pair { width: min(100%, 560px); min-width: 0 }
   .intro { padding-top: 8px }
   h1 { font-size: clamp(4rem, min(17vw, 10.4svh), 6.85rem); line-height: .92; margin-top: .24em }
@@ -184,6 +238,9 @@ p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; 
   .primary { padding: 0 15px }
   .card, .pair .card { padding: clamp(20px, 6vw, 32px); background-color: #0D1119A8 }
   .fallback { width: min(46vw, 21svh) }
+  .silhouette { width: min(60vw, 28svh) }
+  .card h2 { font-size: clamp(2rem, 8.6vw, 2.4rem) }
+  .pair h2 { font-size: clamp(1.7rem, 7.6vw, 2.05rem) }
   .field::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 33%, var(--bg) 58%) }
   #bg3d { mask-image: linear-gradient(black 32%, transparent 49%) }
   .links { gap: 0 14px }
@@ -195,9 +252,14 @@ p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; 
   .primary { padding: 0 12px }
   .links { grid-template-columns: 1fr }
 }
+@media (max-width: 359px) {
+  .mast { gap: 6px }
+  .brand, .contact { font-size: .6rem }
+  .card h2:lang(ru) { font-size: 1.72rem }
+}
 @media (max-height: 520px) and (orientation: landscape) {
-  :root { --bar: 52px }
-  section, section.right { padding-top: 78px; padding-bottom: 32px }
+  :root { --bar: calc(52px + var(--safe-top)) }
+  section, section.right { padding-top: calc(var(--bar) + 26px); padding-bottom: calc(32px + var(--safe-bottom)) }
   .intro, .card, .pair { width: 58% }
   .pair .card { width: 100% }
   section.right { justify-content: flex-end }
@@ -210,9 +272,9 @@ p { font-size: clamp(1rem, 1.22vw, 1.28rem); color: #BECCDC; line-height: 1.55; 
   .field::after { display: none }
   :root { --focus-x: 79%; --focus-y: 51% }
   :root:is([data-chapter="1"],[data-chapter="3"]) { --focus-x: 21% }
-  .fallback { width: min(27vw, 46vh) }
+  .fallback, .silhouette { width: min(27vw, 46vh) }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
-  *, *::before, *::after { transition: none !important }
+  *, *::before, *::after { transition: none !important; animation: none !important }
 }

@@ -4,34 +4,70 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090B0E">
-  <meta name="description" content="Pavel Kotenev: technical operations, AI automation, security labs and code-driven video production.">
-  <title>Pavel Kotenev / Operations, AI &amp; Security</title>
+  <meta name="description" content="Pavel Kotenev · sssunder dev. Operations, AI automation, PriceRadar, VibeShield Lab and motion design in Remotion and WebGL." data-content-ru="Павел Котенев · sssunder dev. Автоматизация, ИИ и безопасность: PriceRadar, VibeShield Lab, видео на Remotion и графика на WebGL.">
+  <title data-ru="Павел Котенев · sssunder dev / Эксплуатация, ИИ и безопасность">Pavel Kotenev · sssunder dev / Operations, AI &amp; Security</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090B0E'/%3E%3Cpath d='M4 23 14 8h5L9 23zm10 0L24 8h5L19 23z' fill='%23DCE6F2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
-  <script type="module" src="./scene.js"></script>
+  <script defer src="./scene.js"></script>
 </head>
 <body>
   <a class="skip" href="#work" data-ru="К проектам">Skip to work</a>
-  <div class="field" aria-hidden="true"><div class="fallback"></div></div>
+  <div class="field" aria-hidden="true">
+    <div class="fallback"></div>
+    <!-- Small static silhouettes keep chapter identity if the 3D context is lost. -->
+    <svg class="silhouette" viewBox="-110 -110 220 220" focusable="false" fill="none">
+      <defs>
+        <linearGradient id="foil" x1="0" x2="1" y1="0" y2="1">
+          <stop stop-color="#DCE6F2"/><stop offset=".29" stop-color="#7FB3FF"/>
+          <stop offset=".5" stop-color="#263D59"/><stop offset=".84" stop-color="#A5BDDE"/>
+          <stop offset="1" stop-color="#47698D"/>
+        </linearGradient>
+        <linearGradient id="copper" x1="0" x2="1" y1="1" y2="0">
+          <stop stop-color="#7FB3FF"/><stop offset=".34" stop-color="#422125"/>
+          <stop offset=".51" stop-color="#D48249"/><stop offset=".66" stop-color="#FFDBBB"/>
+          <stop offset="1" stop-color="#8F491D"/>
+        </linearGradient>
+        <path id="shield" d="M0 -90 72 -60 65 21 41 57 0 91 -41 57 -65 21 -72 -60Z"/>
+        <path id="tile" d="M0 -10 17 0 17 19 0 29 -17 19 -17 0Z M-17 0 0 10 17 0 M0 10V29"/>
+        <g id="row"><use href="#tile"/><use href="#tile" x="19" y="11"/><use href="#tile" x="38" y="22"/><use href="#tile" x="57" y="33"/></g>
+        <g id="layer"><use href="#row"/><use href="#row" x="-19" y="11"/><use href="#row" x="-38" y="22"/><use href="#row" x="-57" y="33"/></g>
+      </defs>
+      <g class="static-shield" stroke="url(#foil)" stroke-width="12" stroke-linejoin="round">
+        <use href="#shield" transform="rotate(-8)"/><use href="#shield" transform="scale(.69) rotate(5)"/>
+        <use href="#shield" transform="scale(.41) rotate(-8)"/><path d="M0 -16 11 0 0 16 -11 0Z" fill="#DCE6F2" stroke="none"/>
+      </g>
+      <g class="static-grid" stroke="#BAD8FA" stroke-width=".65">
+        <use href="#layer" y="-15" fill="url(#foil)"/><use href="#layer" y="-38" fill="url(#foil)"/>
+        <use href="#layer" y="-61" fill="url(#foil)"/><use href="#layer" y="-84" fill="url(#foil)"/>
+        <ellipse rx="101" ry="36" transform="rotate(-27)" stroke="#DCE6F2"/>
+      </g>
+      <g class="static-audio">
+        <ellipse rx="100" ry="70" transform="rotate(-28)" stroke="#8EABCA"/>
+        <path stroke="url(#foil)" stroke-width="14" d="M0 -48C97 -48 104 82 25 58S-33 -91 31 -48 6 80 -53 38 -63 -48 0 -48Z"/>
+        <path stroke="url(#copper)" stroke-width="11" d="M-89 1C-83 -66 66 -55 83 7S-38 78 -62 -7 55 -98 62 -8 -95 67 -89 1Z"/>
+      </g>
+    </svg>
+  </div>
   <canvas id="bg3d" aria-hidden="true"></canvas>
   <header class="mast">
     <a class="brand" href="#home">
       <span data-ru="Павел Котенев">Pavel Kotenev</span>
-      <span data-ru="// OPS И ИИ">// OPS &amp; AI</span>
+      <span class="handle" data-ru="// sssunder dev">// sssunder dev</span>
+      <span class="discipline" data-ru="· OPS и ИИ">· OPS &amp; AI</span>
     </a>
-    <output id="counter" aria-label="Chapter" data-label-ru="Глава">01 / 05</output>
-    <button id="language" type="button" aria-label="Переключить на русский" data-ru="EN / RU">EN / RU</button>
+    <output hidden id="counter" aria-label="Chapter" data-label-ru="Глава">01 / 05</output>
+    <button hidden id="language" type="button" aria-label="Переключить на русский" data-ru="EN / RU">EN / RU</button>
     <a class="contact" href="#contact" data-ru="Контакты">Contact</a>
     <div class="progress" aria-hidden="true"></div>
   </header>
   <nav class="rail" aria-label="Chapters" data-label-ru="Главы">
     <a href="#home" aria-current="location" aria-label="Introduction" data-label-ru="Обо мне"></a>
     <a href="#work" aria-label="VibeShield Lab" data-label-ru="Лаборатория VibeShield"></a>
-    <a href="#ops" aria-label="Operations" data-label-ru="Автоматизация"></a>
+    <a href="#ops" aria-label="Operations and PriceRadar" data-label-ru="Автоматизация и PriceRadar"></a>
     <a href="#studio" aria-label="Voice and video" data-label-ru="Голос и видео"></a>
     <a href="#contact" aria-label="Contact" data-label-ru="Контакты"></a>
   </nav>
@@ -64,10 +100,14 @@
     <section id="ops" aria-labelledby="ops-title">
       <article class="card">
         <span class="kicker" data-ru="02 / Эксплуатация">02 / Technical operations</span>
-        <h2 id="ops-title" data-ru="Автоматизация и сбор данных">Ops Automation &amp; Parsing</h2>
-        <p data-ru="Собираю данные в продакшене с помощью Python и Playwright. Через CDP отслеживаю работу Chrome без графического интерфейса и автоматизирую диагностику сбоев.">I use Python and Playwright to extract data in production, monitor headless Chrome through CDP, and automate diagnostics when jobs fail.</p>
+        <h2 id="ops-title" data-ru="Автоматизация и PriceRadar">Ops Automation &amp; PriceRadar</h2>
+        <p data-ru="Собираю данные на Python и Playwright. Через CDP разбираюсь, где и почему остановился скрипт в Chrome.">I collect data with Python and Playwright, then use CDP to trace failed jobs in headless Chrome.</p>
+        <p data-ru="В демо PriceRadar кофе подешевел с 620 до 490 ₽. Сверяем два CSV: в пачке 180 г вместо 250. За 100 г теперь платим на 9,8% больше.">In the PriceRadar demo, a bag of coffee drops from ₽620 to ₽490. Compare the two CSV files and you see why: 180 g instead of 250 g. The price per 100 g went up 9.8%.</p>
         <p class="stack" data-ru="Python · Playwright · CDP · SQLite · Linux/Docker">Python · Playwright · CDP · SQLite · Linux/Docker</p>
-        <a class="next" href="#studio" data-ru="Голос и видео ↓">Voice and video ↓</a>
+        <div class="actions">
+          <a class="primary" href="https://sssunder.github.io/price-radar/" target="_blank" rel="noopener noreferrer" data-ru="Открыть PriceRadar ↗">Open PriceRadar ↗</a>
+          <a class="next" href="#studio" data-ru="Голос и видео ↓">Voice and video ↓</a>
+        </div>
       </article>
     </section>
 
@@ -80,10 +120,10 @@
           <p class="stack" data-ru="Python · Faster-Whisper · SQLite · Telegram Bot API">Python · Faster-Whisper · SQLite · Telegram Bot API</p>
         </article>
         <article class="card" id="anton" aria-labelledby="anton-title">
-          <span class="kicker" data-ru="04 / Видео из кода">04 / Video from code</span>
+          <span class="kicker" data-ru="04 / Анимация из кода">04 / Motion by code</span>
           <h2 id="anton-title" data-ru="Видеостудия «Антон»">Anton Remotion Studio</h2>
-          <p data-ru="Собираю вертикальные ролики 1080 × 1920 в React и Remotion. FFmpeg обрабатывает звук, а таймкоды Whisper синхронизируют субтитры с речью до миллисекунд.">I build 1080 × 1920 motion graphics in React and Remotion, master audio with FFmpeg, and time subtitles to speech with millisecond Whisper timestamps.</p>
-          <p class="stack" data-ru="Remotion · TypeScript · React · FFmpeg">Remotion · TypeScript · React · FFmpeg</p>
+          <p data-ru="Движок на React и Remotion рисует 30 переходов для вертикальных роликов 1080 × 1920. Субтитры ставлю по таймкодам Whisper, звук свожу в FFmpeg. Для сайтов пишу анимацию на WebGL.">My procedural engine generates 30 transitions for 1080 × 1920 videos in React and Remotion. I time captions with Whisper, mix audio in FFmpeg and animate 3D scenes in WebGL.</p>
+          <p class="stack" data-ru="Remotion · TypeScript · React · FFmpeg · WebGL">Remotion · TypeScript · React · FFmpeg · WebGL</p>
         </article>
       </div>
     </section>
@@ -98,6 +138,7 @@
           <a class="external" href="https://t.me/sssunder" target="_blank" rel="noopener noreferrer" data-ru="Telegram">Telegram</a>
           <a class="external" href="https://github.com/Sssunder" target="_blank" rel="noopener noreferrer" data-ru="GitHub">GitHub</a>
           <a class="external" href="https://vibeshield-lab.kotenevp03.workers.dev/" target="_blank" rel="noopener noreferrer" data-ru="Лаборатория VibeShield">VibeShield Lab</a>
+          <a class="external" href="https://sssunder.github.io/price-radar/" target="_blank" rel="noopener noreferrer" data-ru="PriceRadar">PriceRadar</a>
         </div>
         <a class="next" href="#home" data-ru="В начало ↑">Back to top ↑</a>
       </div>
