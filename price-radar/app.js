@@ -9,6 +9,7 @@
     below: "Ниже порога", up: "Рост цены", same: "Без изменений",
     new: "Новый товар", missing: "Нет строки"
   };
+  const statusLabel = r => r.status === "card" && r.priceType === "базовая" ? "Смена типа цены" : labels[r.status];
   const keyOf = row => JSON.stringify([row.sku, row.store, row.region]);
   const cents = price => Math.round(price * 100);
   const targetUnit = unit => unit === "шт" ? 1 : 100;
@@ -178,7 +179,7 @@
           a && pack(a),b && pack(b),a?.priceType,b?.priceType,a?.stock,b?.stock,b?.updatedHoursAgo,
           a && basis(a),b && basis(b),a && fmt(unitPrice(a)),b && fmt(unitPrice(b)),
           r.unitPct != null ? fmt((unitPrice(b) / unitPrice(a) - 1) * 100) : null,
-          r.status,labels[r.status],threshold,r.status === "drop" ? "да" : "нет"];
+          r.status,statusLabel(r),threshold,r.status === "drop" ? "да" : "нет"];
       })
     ]);
   }
@@ -251,7 +252,7 @@
   const demo = window.RADAR_DEMO;
   const demoLists = [0,1,2].map(n => fromDemo(demo, n));
   let rows = [], visible = [], local = false, filter = "all", pageSize = 40, threshold = 10;
-  let copyBuffer = "", toastTimer;
+  let copyBuffer = "", toastTimer, usingExamples = false;
   const files = [null, null], slots = ["before", "after"], versions = [0, 0];
   const panel = $("detail"), manual = $("manual");
   function download(filename, contents) {
@@ -325,7 +326,6 @@
       default: return "Цена не изменилась. Уведомлять о снижении нечего.";
     }
   }
-  const statusLabel = r => r.status === "card" && r.priceType === "базовая" ? "Смена типа цены" : labels[r.status];
   function badge(r, expanded = false) {
     const label = expanded && falseSignal(r.status) ? (r.status === "pack" ? "Ложный сигнал: смена фасовки" : "Ложный сигнал: разные типы цены") : statusLabel(r);
     const name = ({pack:"shield",card:"card",drop:"decline",out_of_stock:"box",stale:"clock",new:"plus",up:"rise",restocked:"box"})[r.status];
@@ -453,6 +453,7 @@
     $(slots[n]).closest("label").classList.toggle("ready",ready);
   }
   function reset() {
+    usingExamples = false;
     slots.forEach((id,n) => {
       versions[n]++; files[n] = null; $(id).value = "";
       fileStatus(n,"Выберите CSV или перетащите файл");
@@ -474,6 +475,8 @@
   }
   async function pick(n, list) {
     if (!list.length) return;
+    // Встроенную пару можно заменить только двумя собственными файлами.
+    if (usingExamples) reset();
     const ticket = ++versions[n];
     const f = list[0];
     files[n] = null;
@@ -534,6 +537,7 @@
       fileStatus(n,`Пример · ${stamp(files[n][0].date)} · ${files[n].length} SKU`,true);
     });
     compareFiles();
+    usingExamples = true;
     $("mode").textContent = "Тест CSV";
     $("dataNote").textContent = "Вымышленные данные из двух примеров CSV. В отчёт попадут строки текущего фильтра.";
   });
